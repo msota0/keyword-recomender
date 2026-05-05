@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LCSH Explorer</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1410;
+    --paper: #f5f0e8;
+    --cream: #ede7d6;
+    --rust: #b5451b;
+    --gold: #c9933a;
+    --muted: #7a6e60;
+    --rule: #cfc5b0;
+    --card-bg: #faf7f2;
+    --shadow: rgba(26,20,16,0.12);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  header {
+    border-bottom: 2px solid var(--ink);
+    padding: 2rem 3rem 1.5rem;
+    display: flex;
+    align-items: flex-end;
+    gap: 2rem;
+    background: var(--paper);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .masthead { flex: 1; }
+
+  .masthead-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.25rem;
+  }
+
+  .masthead h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .masthead h1 em { font-style: italic; color: var(--rust); }
+
+  .masthead-sub {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 0.4rem;
+    font-weight: 300;
+  }
+
+  .header-meta {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    text-align: right;
+    line-height: 1.8;
+  }
+
+  .api-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.62rem;
+    color: var(--muted);
+    margin-top: 0.4rem;
+  }
+
+  .api-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--rule);
+    transition: background 0.3s;
+  }
+
+  .api-dot.online  { background: #4a9a4a; }
+  .api-dot.offline { background: var(--rust); }
+
+  /* ── Main ── */
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 3rem 3rem 5rem;
+  }
+
+  /* ── Search Panel ── */
+  .search-panel {
+    border: 1.5px solid var(--ink);
+    background: var(--card-bg);
+    padding: 2rem 2.5rem;
+    margin-bottom: 3rem;
+    position: relative;
+  }
+
+  .search-panel::before {
+    content: '§ 1';
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--muted);
+    position: absolute;
+    top: 0.75rem; right: 1rem;
+    letter-spacing: 0.1em;
+  }
+
+  .search-label {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    margin-bottom: 1rem;
+  }
+
+  .search-label span { font-style: italic; color: var(--rust); }
+
+  .input-row {
+    display: flex;
+    gap: 0.75rem;
+    align-items: stretch;
+  }
+
+  textarea {
+    flex: 1;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85rem;
+    border: 1.5px solid var(--rule);
+    background: var(--paper);
+    color: var(--ink);
+    padding: 0.85rem 1rem;
+    resize: vertical;
+    min-height: 56px;
+    line-height: 1.5;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  textarea:focus { border-color: var(--ink); }
+  textarea::placeholder { color: var(--muted); font-style: italic; }
+
+  .btn-lookup {
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    padding: 0 2rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    white-space: nowrap;
+  }
+
+  .btn-lookup:hover { background: var(--rust); }
+  .btn-lookup:active { transform: scale(0.98); }
+  .btn-lookup:disabled { background: var(--rule); cursor: not-allowed; }
+
+  .search-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 0.75rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .hint {
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .api-url-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .api-url-input {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    border: 1px solid var(--rule);
+    background: var(--paper);
+    color: var(--muted);
+    padding: 0.2rem 0.5rem;
+    width: 220px;
+    outline: none;
+  }
+
+  .api-url-input:focus { border-color: var(--ink); color: var(--ink); }
+
+  .btn-check {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    background: none;
+    border: 1px solid var(--rule);
+    color: var(--muted);
+    padding: 0.2rem 0.6rem;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .btn-check:hover { border-color: var(--ink); color: var(--ink); }
+
+  /* ── Status / progress ── */
+  .status-bar {
+    height: 2px;
+    background: var(--rule);
+    margin-bottom: 2.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .status-bar .progress {
+    position: absolute;
+    left: 0; top: 0; height: 100%;
+    background: var(--rust);
+    width: 0%;
+    transition: width 0.4s ease;
+  }
+
+  .error-note {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--rust);
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--rust);
+    background: #fff8f6;
+    margin-top: 0.75rem;
+  }
+
+  /* ── Summary bar ── */
+  .summary-bar {
+    display: flex;
+    gap: 1.5rem;
+    padding: 0.85rem 1.25rem;
+    border: 1px solid var(--rule);
+    background: var(--cream);
+    margin-bottom: 2rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    flex-wrap: wrap;
+  }
+
+  .summary-bar strong { color: var(--ink); }
+
+  /* ── Results ── */
+  #results { display: flex; flex-direction: column; gap: 2.5rem; }
+
+  /* ── Keyword card ── */
+  .kw-card {
+    border: 1.5px solid var(--rule);
+    background: var(--card-bg);
+    animation: slideIn 0.35s ease both;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .kw-header {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 1.25rem 1.75rem;
+    border-bottom: 1px solid var(--rule);
+    background: var(--cream);
+    flex-wrap: wrap;
+  }
+
+  .kw-index {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    min-width: 2rem;
+  }
+
+  .kw-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    flex: 1;
+  }
+
+  .kw-norm {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+  }
+
+  .kw-badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.6rem;
+    border: 1px solid currentColor;
+  }
+
+  .badge-ok   { color: #3a7a3a; border-color: #3a7a3a; }
+  .badge-fall { color: var(--gold); border-color: var(--gold); }
+  .badge-miss { color: var(--muted); border-color: var(--muted); }
+
+  .kw-body {
+    padding: 1.5rem 1.75rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem 2rem;
+  }
+
+  @media (max-width: 700px) {
+    .kw-body { grid-template-columns: 1fr; }
+    header { padding: 1.25rem; }
+    main { padding: 2rem 1.25rem 4rem; }
+    .api-url-input { width: 150px; }
+  }
+
+  /* ── Section ── */
+  .section-heading {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .lcsh-heading {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    font-style: italic;
+    margin-bottom: 0.5rem;
+  }
+
+  .lcsh-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--muted);
+  }
+
+  .lcsh-meta a { color: var(--rust); text-decoration: none; }
+  .lcsh-meta a:hover { text-decoration: underline; }
+
+  .score-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+  }
+
+  .score-bar {
+    width: 50px; height: 3px;
+    background: var(--rule);
+    position: relative;
+  }
+
+  .score-fill {
+    position: absolute;
+    left: 0; top: 0; height: 100%;
+    background: var(--rust);
+  }
+
+  .lcc-tag {
+    display: inline-block;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.62rem;
+    padding: 0.15rem 0.45rem;
+    margin-right: 0.3rem;
+    margin-top: 0.5rem;
+  }
+
+  .no-match-msg {
+    font-size: 0.82rem;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  /* ── Books ── */
+  .books-list { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
+
+  .book-item { display: flex; gap: 0.75rem; align-items: flex-start; }
+
+  .book-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    min-width: 1.2rem;
+    padding-top: 0.1rem;
+  }
+
+  .book-info { flex: 1; }
+
+  .book-title { font-size: 0.85rem; font-weight: 500; line-height: 1.35; }
+
+  .book-author {
+    font-size: 0.73rem;
+    color: var(--muted);
+    font-family: 'IBM Plex Mono', monospace;
+    margin-top: 0.1rem;
+  }
+
+  /* ── Loading skeleton ── */
+  .skeleton-card {
+    border: 1.5px solid var(--rule);
+    background: var(--card-bg);
+    padding: 1.5rem;
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+  }
+
+  .skel-line {
+    height: 12px;
+    background: var(--rule);
+    border-radius: 2px;
+    margin-bottom: 0.6rem;
+  }
+
+  /* ── Empty state ── */
+  .empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--muted);
+  }
+
+  .empty-state .big-glyph {
+    font-family: 'Playfair Display', serif;
+    font-size: 5rem;
+    line-height: 1;
+    color: var(--rule);
+    display: block;
+    margin-bottom: 1rem;
+  }
+
+  .empty-state p { font-size: 0.85rem; font-family: 'IBM Plex Mono', monospace; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="masthead">
+    <div class="masthead-label">Library of Congress</div>
+    <h1>LCSH <em>Explorer</em></h1>
+    <div class="masthead-sub">Subject headings · LCC classification · Book recommendations</div>
+    <div class="api-indicator">
+      <span class="api-dot" id="apiDot"></span>
+      <span id="apiStatus">checking api…</span>
+    </div>
+  </div>
+  <div class="header-meta">
+    Python backend · FastAPI<br>
+    A→B→C→D fallback chain<br>
+    v0.3
+  </div>
+</header>
+
+<main>
+  <div class="search-panel">
+    <div class="search-label">Enter <span>keywords</span> to look up</div>
+    <div class="input-row">
+      <textarea id="kwInput" rows="2" placeholder="e.g. Behavioral economics, Migration studies, Epistemology"></textarea>
+      <button class="btn-lookup" id="lookupBtn" onclick="runLookup()">Look up →</button>
+    </div>
+    <div class="search-footer">
+      <div class="hint">Separate multiple keywords with commas · Enter to submit · max 50</div>
+      <div class="api-url-row">
+        <input class="api-url-input" id="apiUrl" value="" placeholder="API base URL" />
+        <button class="btn-check" onclick="checkHealth()">ping</button>
+      </div>
+    </div>
+    <div id="errorNote" class="error-note" style="display:none"></div>
+  </div>
+
+  <div class="status-bar"><div class="progress" id="progressBar"></div></div>
+  <div id="summaryBar" style="display:none" class="summary-bar"></div>
+  <div id="results">
+    <div class="empty-state">
+      <span class="big-glyph">☞</span>
+      <p>Enter one or more keywords above to begin.</p>
+    </div>
+  </div>
+</main>
+
+<script>
+  const confidenceLabel =
+  r.lcsh_score >= 90 ? "high" :
+  r.lcsh_score >= 75 ? "good" :
+  r.lcsh_score >= 60 ? "weak" :
+  "approximate";
+// ── API helpers ───────────────────────────────────────────────────────────────
+function apiBase() {
+  const raw = document.getElementById("apiUrl").value.trim();
+  return (raw || window.location.origin).replace(/\/$/, "");
+}
+
+async function checkHealth() {
+  const dot = document.getElementById("apiDot");
+  const status = document.getElementById("apiStatus");
+  dot.className = "api-dot";
+  status.textContent = "checking…";
+  try {
+    const res = await fetch(apiBase() + "/health", {signal: AbortSignal.timeout(4000)});
+    if (res.ok) {
+      dot.className = "api-dot online";
+      status.textContent = "api online";
+    } else {
+      throw new Error("non-ok");
+    }
+  } catch {
+    dot.className = "api-dot offline";
+    status.textContent = "api offline";
+  }
+}
+
+// ── UI helpers ────────────────────────────────────────────────────────────────
+function setProgress(pct) {
+  document.getElementById("progressBar").style.width = pct + "%";
+}
+
+function showError(msg) {
+  const el = document.getElementById("errorNote");
+  el.textContent = msg;
+  el.style.display = "block";
+}
+
+function hideError() {
+  document.getElementById("errorNote").style.display = "none";
+}
+
+function renderSkeletons(n) {
+  return Array.from({length: n}, (_, i) => `
+    <div class="skeleton-card" style="animation-delay:${i * 0.1}s">
+      <div class="skel-line" style="width:40%"></div>
+      <div class="skel-line" style="width:70%"></div>
+      <div class="skel-line" style="width:55%"></div>
+    </div>`).join("");
+}
+
+function levelBadge(level) {
+  if (level === "A") return `<span class="kw-badge badge-ok">matched · A</span>`;
+  if (["B","C","D"].includes(level)) return `<span class="kw-badge badge-fall">fallback · ${level}</span>`;
+  return `<span class="kw-badge badge-miss">no match</span>`;
+}
+
+function renderCard(r, idx) {
+  const lcshDisplay = r.lcsh_label || "No LCSH match (A→B→C→D exhausted)";
+  const lccDisplay = r.lcc_letters && r.lcc_letters.length ? r.lcc_letters.join(", ") : "—";
+  const booksCount = r.books && r.books.length
+  ? `Top ${r.books.length}`
+  : "0";
+
+  const pipelineHtml = `
+    <div style="
+      margin-bottom: 1rem;
+      padding: 0.75rem 0.9rem;
+      border: 1px solid var(--rule);
+      background: var(--paper);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.68rem;
+      color: var(--muted);
+      line-height: 1.8;
+    ">
+      <div><strong style="color:var(--ink)">Keyword</strong> → ${r.keyword_raw}</div>
+      <div><strong style="color:var(--ink)">LCSH Mapping</strong> → ${lcshDisplay}</div>
+      <div><strong style="color:var(--ink)">LCC Letters</strong> → ${lccDisplay}</div>
+      <div><strong style="color:var(--ink)">Book Recommendations</strong> → ${booksCount} found</div>
+      <div><strong style="color:var(--ink)">Fallback Level</strong> → ${r.fallback_level}</div>
+    </div>
+  `;
+
+  const relatedHtml = r.related_lcsh && r.related_lcsh.length
+    ? `
+      <div style="margin-top:0.75rem">
+        <div class="section-heading" style="margin-bottom:0.4rem">Related LCSH</div>
+        <div class="lcsh-meta">
+          ${r.related_lcsh.map(x => `<span class="lcc-tag" style="background:var(--cream); color:var(--ink)">${x}</span>`).join("")}
+        </div>
+      </div>
+    `
+    : "";
+
+  const lcshHtml = r.lcsh_label ? `
+    <div class="lcsh-heading">${r.lcsh_label}</div>
+    <div class="lcsh-meta">
+      <a href="${r.lcsh_uri}.html" target="_blank" rel="noopener">↗ id.loc.gov</a>
+      <span class="score-pill">
+        confidence
+        <span class="score-bar"><span class="score-fill" style="width:${r.lcsh_score}%"></span></span>
+        ${r.lcsh_score}
+      </span>
+      <span>via ${r.lcsh_matched_via}</span>
+    </div>
+    ${r.lcc_letters.length ? `<div>${r.lcc_letters.map(l => `<span class="lcc-tag">${l}</span>`).join("")}</div>` : ""}
+    ${relatedHtml}
+  ` : `<div class="no-match-msg">No LCSH heading found after full A→B→C→D chain.</div>`;
+
+  const booksHtml = r.books.length ? `
+    <ul class="books-list">
+      ${r.books.map((b, i) => `
+        <li class="book-item">
+          <span class="book-num">${i + 1}.</span>
+          <div class="book-info">
+            <div class="book-title">${b.title}</div>
+            ${b.authors || b.year ? `<div class="book-author">${[b.authors, b.year].filter(Boolean).join(" · ")}</div>` : ""}
+          </div>
+        </li>`).join("")}
+    </ul>
+  ` : `<div class="no-match-msg">No books found for this heading.</div>`;
+
+  return `
+    <div class="kw-card" style="animation-delay:${idx * 0.07}s">
+      <div class="kw-header">
+        <span class="kw-index">${String(idx + 1).padStart(2, "0")}</span>
+        <span class="kw-title">${r.keyword_raw}</span>
+        ${r.keyword_norm !== r.keyword_raw.toLowerCase() ? `<span class="kw-norm">→ ${r.keyword_norm}</span>` : ""}
+        ${levelBadge(r.fallback_level)}
+      </div>
+      <div class="kw-body">
+        <div style="grid-column: 1 / -1;">
+          ${pipelineHtml}
+        </div>
+        <div>
+          <div class="section-heading">LCSH Subject Heading</div>
+          ${lcshHtml}
+        </div>
+        <div>
+          <div class="section-heading">Recommended Books</div>
+          ${booksHtml}
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderSummary(summary) {
+  const lvls = summary.by_fallback_level;
+  document.getElementById("summaryBar").innerHTML = `
+    <span>Total: <strong>${summary.total}</strong></span>
+    <span>Matched: <strong>${summary.matched}</strong></span>
+    <span>No match: <strong>${summary.no_match}</strong></span>
+    <span>Skipped: <strong>${summary.skipped}</strong></span>
+    <span style="margin-left:auto">
+      Fallback — A:<strong>${lvls.A}</strong>
+      &nbsp;B:<strong>${lvls.B}</strong>
+      &nbsp;C:<strong>${lvls.C}</strong>
+      &nbsp;D:<strong>${lvls.D}</strong>
+    </span>`;
+  document.getElementById("summaryBar").style.display = "flex";
+}
+
+// ── Main lookup ───────────────────────────────────────────────────────────────
+async function runLookup() {
+  const raw = document.getElementById("kwInput").value.trim();
+  hideError();
+
+  if (!raw) {
+    showError("Please enter at least one keyword.");
+    return;
+  }
+
+  const keywords = raw.split(",").map(s => s.trim()).filter(Boolean);
+  if (keywords.length > 50) {
+    showError("Please limit to 50 keywords per request.");
+    return;
+  }
+
+  const btn = document.getElementById("lookupBtn");
+  btn.disabled = true;
+  btn.textContent = "Working…";
+  document.getElementById("summaryBar").style.display = "none";
+  document.getElementById("results").innerHTML = renderSkeletons(keywords.length);
+  setProgress(10);
+
+  const payload = {
+    keywords: keywords,
+    book_limit: 5
+  };
+
+  console.log("API base:", apiBase());
+  console.log("Sending payload:", payload);
+
+  try {
+    const res = await fetch(`${apiBase()}/lookup`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(payload)
+    });
+
+    setProgress(90);
+
+    const text = await res.text();
+    console.log("Raw response:", text);
+
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch {
+      throw new Error(`Non-JSON response: ${text}`);
+    }
+
+    if (!res.ok) {
+      throw new Error(data.detail ? JSON.stringify(data.detail) : `Server error ${res.status}`);
+    }
+
+    document.getElementById("results").innerHTML = data.results.map(renderCard).join("");
+    renderSummary(data.summary);
+
+  } catch (e) {
+    console.error("Lookup failed:", e);
+    document.getElementById("results").innerHTML = `<div class="empty-state">
+      <span class="big-glyph" style="font-size:3rem">✕</span>
+      <p>${e.message}</p>
+    </div>`;
+    showError(`Lookup failed: ${e.message}`);
+  }
+
+  setProgress(100);
+  setTimeout(() => setProgress(0), 1200);
+  btn.disabled = false;
+  btn.textContent = "Look up →";
+}
+
+// Enter key support
+document.getElementById("kwInput").addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); runLookup(); }
+});
+
+// Check health on load
+checkHealth();
+</script>
+</body>
+</html>

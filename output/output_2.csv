@@ -1,0 +1,109 @@
+keyword_raw,keyword_norm,keyword_type,lcsh_label,lcsh_uri,lcsh_score,lcc_letters,reason
+academic writing and publishing,academic writing and publishing,TOPIC,,,,,No confident LCSH match
+adventure,adventure,TOPIC,Adventure Bay (Tas. : Bay),1 result,90,,OK (no LCC letter inferred)
+advertising,advertising,TOPIC,Advertising,1 result,100,,OK (no LCC letter inferred)
+art,art,TOPIC,Art,3 results,100,N,OK
+bibliometrics,bibliometrics,TOPIC,Bibliometrics,1 result,100,Z,OK
+business,business,TOPIC,Business,1 result,100,,OK (no LCC letter inferred)
+citation,citation,TOPIC,Citation (Private plane),1 result,90,,OK (no LCC letter inferred)
+citation analysis,citation analysis,TOPIC,,,,,No confident LCSH match
+co-citation,co-citation,TOPIC,,,,,No confident LCSH match
+collection development,collection development,TOPIC,Collection development (Libraries),1 result,90,Z,OK
+comparison,comparison,ADMIN,,,,,Skipped (admin/noise keyword)
+computer network,computer network,TOPIC,Computer network architectures,1 result,90,QA;TK,OK
+computer security,computer security,TOPIC,Computer security,1 result,100,QA;TK,OK
+copyright and intellectual property,copyright and intellectual property,TOPIC,,,,,No confident LCSH match
+curriculum,curriculum,TOPIC,Curriculum change,1 result,90,LB,OK
+data quality and management,data quality and management,TOPIC,,,,,No confident LCSH match
+data science,data science,TOPIC,,,,,No confident LCSH match
+dda,dda,TOPIC,,,,,No confident LCSH match
+digital and traditional archives management,digital and traditional archives management,TOPIC,,,,,No confident LCSH match
+digital games and media,digital games and media,TOPIC,,,,,No confident LCSH match
+ebook,ebook,TOPIC,,,,,No confident LCSH match
+ebrary,ebrary,TOPIC,,,,,No confident LCSH match
+economics,economics,TOPIC,Economics,1 result,100,HB,OK
+education,education,TOPIC,Education,2 results,100,LB,OK
+educational,educational,TOPIC,Educational Web sites,1 result,90,LB;QA;TK,OK
+educational games and gamification,educational games and gamification,TOPIC,,,,,No confident LCSH match
+educational resources,educational resources,TOPIC,,,,,No confident LCSH match
+engineering,engineering,TOPIC,Engineering,1 result,100,,OK (no LCC letter inferred)
+engineering ethics,engineering ethics,TOPIC,Engineering ethics,1 result,100,,OK (no LCC letter inferred)
+engineering management,engineering management,TOPIC,,,,,No confident LCSH match
+faculty,faculty,TOPIC,Faculty,1 result,100,,OK (no LCC letter inferred)
+free,free,ADMIN,,,,,Skipped (admin/noise keyword)
+free educational,free educational,TOPIC,,,,,No confident LCSH match
+free educational resources,free educational resources,TOPIC,,,,,No confident LCSH match
+geography education and pedagogy,geography education and pedagogy,TOPIC,,,,,No confident LCSH match
+higher education,higher education,TOPIC,Higher education and state,1 result,90,LB,OK
+incentive,incentive,ADMIN,,,,,Skipped (admin/noise keyword)
+information literacy,information literacy,TOPIC,Information literacy,1 result,100,ZA,OK
+institution,institution,ADMIN,,,,,Skipped (admin/noise keyword)
+instructors,instructors,TOPIC,,,,,No confident LCSH match
+law,law,TOPIC,Law,1 result,100,K,OK
+liberal arts education,liberal arts education,TOPIC,,,,,No confident LCSH match
+librarians,librarians,TOPIC,Librarians,1 result,100,,OK (no LCC letter inferred)
+libraries,libraries,GEO_ORG,Libraries,2 results,100,Z,OK
+library,library,GEO_ORG,Library,1 result,100,Z,OK
+library collection development and digital resources,library collection development and digital resources,TOPIC,,,,,No confident LCSH match
+library instruction,library instruction,TOPIC,,,,,No confident LCSH match
+library science,library science,TOPIC,Library science,1 result,100,Z,OK
+library science and information literacy,library science and information literacy,TOPIC,,,,,No confident LCSH match
+literacy,literacy,TOPIC,Literacy,1 result,100,,OK (no LCC letter inferred)
+marketing,marketing,TOPIC,Marketing,2 results,100,,OK (no LCC letter inferred)
+mathematics education,mathematics education,TOPIC,,,,,No confident LCSH match
+media studies,media studies,TOPIC,,,,,No confident LCSH match
+mediated,mediated,TOPIC,Mediated learning experience,1 result,90,LB;P,OK
+mediation,mediation,TOPIC,Mediation,1 result,100,P,OK
+medical education,medical education,TOPIC,Medical education,1 result,100,LB,OK
+medicine,medicine,TOPIC,Medicine,2 results,100,,OK (no LCC letter inferred)
+method,method,ADMIN,,,,,Skipped (admin/noise keyword)
+microeconomics,microeconomics,TOPIC,Microeconomics,1 result,100,HB,OK
+mississippi,mississippi,GEO_ORG,"Mississippi Bubble, France, 1720",1 result,90,,OK (no LCC letter inferred)
+mississippi libraries,mississippi libraries,GEO_ORG,,,,,No confident LCSH match
+multimedia,multimedia,TOPIC,Multimedia (Art),1 result,90,N;P,OK
+need to know,need to know,ADMIN,,,,,Skipped (admin/noise keyword)
+neuroscience,neuroscience,TOPIC,Neurosciences,1 result,90,,OK (no LCC letter inferred)
+number,number,TOPIC,Number,1 result,100,,OK (no LCC letter inferred)
+offered,offered,ADMIN,,,,,Skipped (admin/noise keyword)
+online and blended learning,online and blended learning,TOPIC,,,,,No confident LCSH match
+open education and e-learning,open education and e-learning,TOPIC,,,,,No confident LCSH match
+open educational resources,open educational resources,TOPIC,Open educational resources,1 result,100,LB,OK
+operations research,operations research,TOPIC,Operations research,1 result,100,,OK (no LCC letter inferred)
+outreach,outreach,TOPIC,Outreach programs in history,1 result,90,,OK (no LCC letter inferred)
+pedagogy,pedagogy,TOPIC,Pedagogy (Music),1 result,90,LB,OK
+perception,perception,TOPIC,Perception,1 result,100,,OK (no LCC letter inferred)
+perceptions,perceptions,TOPIC,,,,,No confident LCSH match
+perceptions free,perceptions free,TOPIC,,,,,No confident LCSH match
+perceptions free educational,perceptions free educational,TOPIC,,,,,No confident LCSH match
+perceptions free educational resources,perceptions free educational resources,TOPIC,,,,,No confident LCSH match
+political science,political science,TOPIC,Political science,1 result,100,J,OK
+priorities,priorities,ADMIN,,,,,Skipped (admin/noise keyword)
+psychology,psychology,TOPIC,Psychology,2 results,100,BF,OK
+public relations,public relations,TOPIC,Public relations,2 results,100,,OK (no LCC letter inferred)
+publishing and scholarly communication,publishing and scholarly communication,TOPIC,,,,,No confident LCSH match
+purchased,purchased,ADMIN,,,,,Skipped (admin/noise keyword)
+purchasing,purchasing,ADMIN,,,,,Skipped (admin/noise keyword)
+q methodology applications,q methodology applications,TOPIC,,,,,No confident LCSH match
+research data management practices,research data management practices,TOPIC,,,,,No confident LCSH match
+resource (disambiguation),resource disambiguation,TOPIC,,,,,No confident LCSH match
+resources,resources,NOISE,,,,,Skipped (admin/noise keyword)
+scientometrics and bibliometrics research,scientometrics and bibliometrics research,TOPIC,,,,,No confident LCSH match
+social science,social science,TOPIC,"Social Science Research Building (Chicago, Ill.)",1 result,90,,OK (no LCC letter inferred)
+sociology,sociology,TOPIC,Sociology,1 result,100,HM,OK
+students,students,TOPIC,Students,2 results,100,,OK (no LCC letter inferred)
+style (visual arts),style visual arts,TOPIC,,,,,No confident LCSH match
+survey,survey,TOPIC,SURVEY.UNC75 (Information retrieval system),1 result,90,,OK (no LCC letter inferred)
+syllabus,syllabus,TOPIC,,,,,No confident LCSH match
+teaching and learning programming,teaching and learning programming,TOPIC,,,,,No confident LCSH match
+the arts,the arts,TOPIC,,,,,No confident LCSH match
+titles,titles,ADMIN,,,,,Skipped (admin/noise keyword)
+traditional,traditional,NOISE,,,,,Skipped (admin/noise keyword)
+university,university,ADMIN,,,,,Skipped (admin/noise keyword)
+university mississippi,university mississippi,GEO_ORG,,,,,No confident LCSH match
+university mississippi libraries,university mississippi libraries,GEO_ORG,,,,,No confident LCSH match
+vendor,vendor,ADMIN,,,,,Skipped (admin/noise keyword)
+visual arts,visual arts,TOPIC,,,,,No confident LCSH match
+web and library services,web and library services,TOPIC,,,,,No confident LCSH match
+work (physics),work physics,TOPIC,,,,,No confident LCSH match
+world wide web,world wide web,TOPIC,World Wide Web,1 result,100,TK;QA,OK
+ybp,ybp,TOPIC,,,,,No confident LCSH match
