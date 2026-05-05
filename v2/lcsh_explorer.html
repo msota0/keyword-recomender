@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LCSH Explorer</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --ink: #1a1410;
+    --paper: #f5f0e8;
+    --cream: #ede7d6;
+    --rust: #b5451b;
+    --gold: #c9933a;
+    --muted: #7a6e60;
+    --rule: #cfc5b0;
+    --card-bg: #faf7f2;
+    --shadow: rgba(26,20,16,0.12);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  header {
+    border-bottom: 2px solid var(--ink);
+    padding: 2rem 3rem 1.5rem;
+    display: flex;
+    align-items: flex-end;
+    gap: 2rem;
+    background: var(--paper);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .masthead { flex: 1; }
+
+  .masthead-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.25rem;
+  }
+
+  .masthead h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .masthead h1 em { font-style: italic; color: var(--rust); }
+
+  .masthead-sub {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 0.4rem;
+    font-weight: 300;
+  }
+
+  .header-meta {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    text-align: right;
+    line-height: 1.8;
+  }
+
+  .api-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.62rem;
+    color: var(--muted);
+    margin-top: 0.4rem;
+  }
+
+  .api-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--rule);
+    transition: background 0.3s;
+  }
+
+  .api-dot.online  { background: #4a9a4a; }
+  .api-dot.offline { background: var(--rust); }
+
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 3rem 3rem 5rem;
+  }
+
+  .search-panel {
+    border: 1.5px solid var(--ink);
+    background: var(--card-bg);
+    padding: 2rem 2.5rem;
+    margin-bottom: 3rem;
+    position: relative;
+  }
+
+  .search-panel::before {
+    content: '§ 1';
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--muted);
+    position: absolute;
+    top: 0.75rem; right: 1rem;
+    letter-spacing: 0.1em;
+  }
+
+  .search-label {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    margin-bottom: 1rem;
+  }
+
+  .search-label span { font-style: italic; color: var(--rust); }
+
+  .input-row {
+    display: flex;
+    gap: 0.75rem;
+    align-items: stretch;
+  }
+
+  textarea {
+    flex: 1;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85rem;
+    border: 1.5px solid var(--rule);
+    background: var(--paper);
+    color: var(--ink);
+    padding: 0.85rem 1rem;
+    resize: vertical;
+    min-height: 56px;
+    line-height: 1.5;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  textarea:focus { border-color: var(--ink); }
+  textarea::placeholder { color: var(--muted); font-style: italic; }
+
+  .btn-lookup {
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    padding: 0 2rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    white-space: nowrap;
+  }
+
+  .btn-lookup:hover { background: var(--rust); }
+  .btn-lookup:active { transform: scale(0.98); }
+  .btn-lookup:disabled { background: var(--rule); cursor: not-allowed; }
+
+  .search-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 0.75rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .hint {
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .api-url-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .recommendation-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--muted);
+    flex-wrap: wrap;
+  }
+
+  .mode-select {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    border: 1px solid var(--rule);
+    background: var(--paper);
+    color: var(--ink);
+    padding: 0.25rem 0.45rem;
+    outline: none;
+  }
+
+  .book-source-pill {
+    display: inline-block;
+    border: 1px solid var(--rule);
+    background: var(--cream);
+    padding: 0.12rem 0.35rem;
+    margin-top: 0.35rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.58rem;
+    color: var(--muted);
+  }
+
+  .api-url-input {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    border: 1px solid var(--rule);
+    background: var(--paper);
+    color: var(--muted);
+    padding: 0.2rem 0.5rem;
+    width: 220px;
+    outline: none;
+  }
+
+  .api-url-input:focus { border-color: var(--ink); color: var(--ink); }
+
+  .btn-check {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    background: none;
+    border: 1px solid var(--rule);
+    color: var(--muted);
+    padding: 0.2rem 0.6rem;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .btn-check:hover { border-color: var(--ink); color: var(--ink); }
+
+  .status-bar {
+    height: 2px;
+    background: var(--rule);
+    margin-bottom: 2.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .status-bar .progress {
+    position: absolute;
+    left: 0; top: 0; height: 100%;
+    background: var(--rust);
+    width: 0%;
+    transition: width 0.4s ease;
+  }
+
+  .error-note {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--rust);
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--rust);
+    background: #fff8f6;
+    margin-top: 0.75rem;
+  }
+
+  .summary-bar {
+    display: flex;
+    gap: 1.5rem;
+    padding: 0.85rem 1.25rem;
+    border: 1px solid var(--rule);
+    background: var(--cream);
+    margin-bottom: 2rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    flex-wrap: wrap;
+  }
+
+  .summary-bar strong { color: var(--ink); }
+
+  .view-tabs {
+    display: none;
+    gap: 0.6rem;
+    margin: 2rem 0 1.25rem;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+
+  .tab-btn {
+    border: 1px solid var(--ink);
+    background: transparent;
+    color: var(--ink);
+    padding: 0.55rem 0.9rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .tab-btn.active,
+  .tab-btn:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  #overviewPanel,
+  #keywordDetailsPanel {
+    display: none;
+  }
+
+  #keywordDetailsPanel {
+    display: none;
+  }
+
+  #results { display: flex; flex-direction: column; gap: 2.5rem; }
+
+  .domain-card {
+    border: 2px solid var(--ink);
+    background: var(--card-bg);
+    margin-bottom: 2rem;
+  }
+
+  .domain-hero {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 1.5rem 2rem;
+  }
+
+  .domain-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .domain-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+
+  .domain-range {
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--gold);
+    font-size: 1.25rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    margin-left: 1rem;
+  }
+
+  .domain-coverage {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    color: rgba(245,240,232,0.72);
+  }
+
+  .domain-cn-row {
+    background: #241d19;
+    padding: 1.25rem 2rem;
+  }
+
+  .eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.75rem;
+  }
+
+  .domain-cn-row .eyebrow {
+    color: rgba(245,240,232,0.5);
+  }
+
+  .cn-chip-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .cn-chip {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 500;
+    padding: 0.22rem 0.6rem;
+    letter-spacing: 0.06em;
+    border: 1.5px solid var(--rust);
+    color: var(--rust);
+    background: transparent;
+  }
+
+  .cn-chip.primary {
+    color: var(--paper);
+    background: var(--rust);
+  }
+
+  .domain-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2.5rem;
+    padding: 1.75rem 2rem;
+  }
+
+  .vote-row {
+    display: grid;
+    grid-template-columns: 3rem 1fr 110px 1.5rem;
+    gap: 0.65rem;
+    align-items: center;
+    margin-bottom: 0.55rem;
+  }
+
+  .vote-code {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 500;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 0.18rem 0.55rem;
+    text-align: center;
+  }
+
+  .vote-label {
+    font-size: 0.78rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .vote-bar {
+    height: 4px;
+    background: var(--rule);
+    position: relative;
+  }
+
+  .vote-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    background: var(--rust);
+  }
+
+  .vote-count {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.62rem;
+    color: var(--muted);
+    text-align: right;
+  }
+
+  .shelf-card {
+    border: 1px solid var(--rule);
+    background: var(--paper);
+    padding: 1.4rem;
+  }
+
+  .shelf-range {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 1.35rem;
+    color: var(--rust);
+    letter-spacing: 0.18em;
+    margin-bottom: 0.75rem;
+  }
+
+  .shelf-text {
+    font-size: 0.82rem;
+    line-height: 1.6;
+  }
+
+  .all-codes {
+    margin-top: 1.2rem;
+  }
+
+  .code-label-chip {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--rule);
+    background: var(--cream);
+    margin: 0 0.35rem 0.35rem 0;
+    font-size: 0.7rem;
+  }
+
+  .code-label-chip strong {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 0.22rem 0.42rem;
+    font-family: 'IBM Plex Mono', monospace;
+    margin-right: 0.45rem;
+  }
+
+  .code-label-chip span {
+    padding-right: 0.5rem;
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--muted);
+  }
+
+  .recommendation-card {
+    border: 1.5px solid var(--rule);
+    background: var(--card-bg);
+    padding: 1.5rem 1.75rem;
+    margin-bottom: 2rem;
+  }
+
+  .recommendation-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .recommendation-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+
+  .recommendation-note {
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--muted);
+    font-size: 0.65rem;
+  }
+
+  .rec-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+  }
+
+  .rec-book {
+    border: 1px solid var(--rule);
+    background: var(--paper);
+    padding: 0.9rem;
+  }
+
+  .rec-book-title {
+    font-size: 0.88rem;
+    font-weight: 500;
+    line-height: 1.35;
+    margin-bottom: 0.35rem;
+  }
+
+  .rec-book-meta {
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--muted);
+    font-size: 0.66rem;
+    line-height: 1.5;
+  }
+
+  .rec-reason {
+    margin-top: 0.6rem;
+    font-size: 0.75rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .kw-card {
+    border: 1.5px solid var(--rule);
+    background: var(--card-bg);
+    animation: slideIn 0.35s ease both;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .kw-header {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 1.25rem 1.75rem;
+    border-bottom: 1px solid var(--rule);
+    background: var(--cream);
+    flex-wrap: wrap;
+  }
+
+  .kw-index {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    min-width: 2rem;
+  }
+
+  .kw-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    flex: 1;
+  }
+
+  .kw-norm {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+  }
+
+  .kw-badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.6rem;
+    border: 1px solid currentColor;
+  }
+
+  .badge-ok   { color: #3a7a3a; border-color: #3a7a3a; }
+  .badge-fall { color: var(--gold); border-color: var(--gold); }
+  .badge-miss { color: var(--muted); border-color: var(--muted); }
+
+  .kw-body {
+    padding: 1.5rem 1.75rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem 2rem;
+  }
+
+  .section-heading {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .lcsh-heading {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    font-style: italic;
+    margin-bottom: 0.5rem;
+  }
+
+  .lcsh-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--muted);
+  }
+
+  .lcsh-meta a { color: var(--rust); text-decoration: none; }
+  .lcsh-meta a:hover { text-decoration: underline; }
+
+  .score-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+  }
+
+  .score-bar {
+    width: 50px; height: 3px;
+    background: var(--rule);
+    position: relative;
+  }
+
+  .score-fill {
+    position: absolute;
+    left: 0; top: 0; height: 100%;
+    background: var(--rust);
+  }
+
+  .lcc-tag {
+    display: inline-block;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.62rem;
+    padding: 0.15rem 0.45rem;
+    margin-right: 0.3rem;
+    margin-top: 0.5rem;
+  }
+
+  .no-match-msg {
+    font-size: 0.82rem;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  .books-list { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
+
+  .book-item { display: flex; gap: 0.75rem; align-items: flex-start; }
+
+  .book-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    min-width: 1.2rem;
+    padding-top: 0.1rem;
+  }
+
+  .book-info { flex: 1; }
+
+  .book-title { font-size: 0.85rem; font-weight: 500; line-height: 1.35; }
+
+  .book-author {
+    font-size: 0.73rem;
+    color: var(--muted);
+    font-family: 'IBM Plex Mono', monospace;
+    margin-top: 0.1rem;
+  }
+
+  .skeleton-card {
+    border: 1.5px solid var(--rule);
+    background: var(--card-bg);
+    padding: 1.5rem;
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+  }
+
+  .skel-line {
+    height: 12px;
+    background: var(--rule);
+    border-radius: 2px;
+    margin-bottom: 0.6rem;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--muted);
+  }
+
+  .empty-state .big-glyph {
+    font-family: 'Playfair Display', serif;
+    font-size: 5rem;
+    line-height: 1;
+    color: var(--rule);
+    display: block;
+    margin-bottom: 1rem;
+  }
+
+  .empty-state p { font-size: 0.85rem; font-family: 'IBM Plex Mono', monospace; }
+
+  @media (max-width: 800px) {
+    header {
+      padding: 1.25rem;
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .header-meta { text-align: left; }
+
+    main { padding: 2rem 1.25rem 4rem; }
+
+    .input-row { flex-direction: column; }
+
+    .btn-lookup { min-height: 52px; }
+
+    .api-url-input { width: 150px; }
+
+    .domain-body,
+    .kw-body,
+    .rec-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .vote-row {
+      grid-template-columns: 3rem 1fr 60px 1.5rem;
+    }
+
+    .domain-title-row,
+    .recommendation-header {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .domain-range {
+      display: block;
+      margin-left: 0;
+      margin-top: 0.5rem;
+    }
+
+    .view-tabs {
+      justify-content: flex-start;
+    }
+  }
+</style>
+</head>
+
+<body>
+<header>
+  <div class="masthead">
+    <div class="masthead-label">Library of Congress</div>
+    <h1>LCSH <em>Explorer</em></h1>
+    <div class="masthead-sub">Subject headings · LCC classification · Book recommendations</div>
+    <div class="api-indicator">
+      <span class="api-dot" id="apiDot"></span>
+      <span id="apiStatus">checking api…</span>
+    </div>
+  </div>
+  <div class="header-meta">
+    Python backend · FastAPI<br>
+    A→SEM→B→C→D fallback chain<br>
+    v0.6
+  </div>
+</header>
+
+<main>
+  <div class="search-panel">
+    <div class="search-label">Enter <span>faculty teaching / research keywords</span></div>
+    <div class="input-row">
+      <textarea id="kwInput" rows="2" placeholder="e.g. Chemistry, Biology, Organic chemistry, Biochemistry"></textarea>
+      <button class="btn-lookup" id="lookupBtn" onclick="runLookup()">Look up →</button>
+    </div>
+    <div class="search-footer">
+      <div class="hint">Separate multiple keywords with commas or semicolons · Enter to submit · max 50</div>
+      <div class="recommendation-controls">
+        <span>recommendation mode</span>
+        <select class="mode-select" id="recommendationMode">
+          <option value="balanced" selected>Balanced</option>
+          <option value="recent">Recent editions</option>
+          <option value="relevant">Most relevant</option>
+          <option value="niche">Research intent / niche</option>
+        </select>
+      </div>
+      <div class="api-url-row">
+        <input class="api-url-input" id="apiUrl" value="http://127.0.0.1:8000" placeholder="API base URL" />
+        <button class="btn-check" onclick="checkHealth()">ping</button>
+      </div>
+    </div>
+    <div id="errorNote" class="error-note" style="display:none"></div>
+  </div>
+
+  <div class="status-bar"><div class="progress" id="progressBar"></div></div>
+
+  <div id="summaryBar" style="display:none" class="summary-bar"></div>
+
+  <div class="view-tabs" id="viewTabs">
+    <button class="tab-btn active" id="overviewTabBtn" onclick="showTab('overview')">Overview + Books</button>
+    <button class="tab-btn" id="keywordTabBtn" onclick="showTab('keywords')">Per-keyword Details</button>
+  </div>
+
+  <div id="overviewPanel">
+    <div id="domainPanel"></div>
+    <div id="recommendationsPanel"></div>
+  </div>
+
+  <div id="keywordDetailsPanel">
+    <div id="results">
+      <div class="empty-state">
+        <span class="big-glyph">☞</span>
+        <p>Enter one or more keywords above to begin.</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="initialState" class="empty-state">
+    <span class="big-glyph">☞</span>
+    <p>Enter one or more keywords above to begin.</p>
+  </div>
+</main>
+
+<script>
+let currentTab = "overview";
+let latestLookupData = null;
+
+function apiBase() {
+  const raw = document.getElementById("apiUrl").value.trim();
+  return (raw || window.location.origin).replace(/\/$/, "");
+}
+
+async function checkHealth() {
+  const dot = document.getElementById("apiDot");
+  const status = document.getElementById("apiStatus");
+
+  dot.className = "api-dot";
+  status.textContent = "checking…";
+
+  try {
+    const res = await fetch(apiBase() + "/health", { signal: AbortSignal.timeout(4000) });
+
+    if (res.ok) {
+      dot.className = "api-dot online";
+      status.textContent = "api online";
+    } else {
+      throw new Error("non-ok");
+    }
+  } catch {
+    dot.className = "api-dot offline";
+    status.textContent = "api offline";
+  }
+}
+
+function setProgress(pct) {
+  document.getElementById("progressBar").style.width = pct + "%";
+}
+
+function showError(msg) {
+  const el = document.getElementById("errorNote");
+  el.textContent = msg;
+  el.style.display = "block";
+}
+
+function hideError() {
+  document.getElementById("errorNote").style.display = "none";
+}
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
+function renderSkeletons(n) {
+  return Array.from({ length: Math.max(1, Math.min(n, 6)) }, (_, i) => `
+    <div class="skeleton-card" style="animation-delay:${i * 0.1}s">
+      <div class="skel-line" style="width:40%"></div>
+      <div class="skel-line" style="width:70%"></div>
+      <div class="skel-line" style="width:55%"></div>
+    </div>`).join("");
+}
+
+function showTab(tab) {
+  currentTab = tab;
+
+  const overviewPanel = document.getElementById("overviewPanel");
+  const keywordPanel = document.getElementById("keywordDetailsPanel");
+  const overviewBtn = document.getElementById("overviewTabBtn");
+  const keywordBtn = document.getElementById("keywordTabBtn");
+
+  overviewPanel.style.display = tab === "overview" ? "block" : "none";
+  keywordPanel.style.display = tab === "keywords" ? "block" : "none";
+
+  overviewBtn.classList.toggle("active", tab === "overview");
+  keywordBtn.classList.toggle("active", tab === "keywords");
+}
+
+function levelBadge(level) {
+  if (level === "A") return `<span class="kw-badge badge-ok">matched · A</span>`;
+  if (level === "LOCAL") return `<span class="kw-badge badge-ok">local match</span>`;
+  if (level === "SEM") return `<span class="kw-badge badge-fall">semantic</span>`;
+  if (["B", "C", "D"].includes(level)) return `<span class="kw-badge badge-fall">fallback · ${level}</span>`;
+  if (level === "skipped") return `<span class="kw-badge badge-miss">skipped</span>`;
+  return `<span class="kw-badge badge-miss">no match</span>`;
+}
+
+function renderDomainPanel(domain) {
+  const panel = document.getElementById("domainPanel");
+
+  if (!domain || !domain.ranked_lcc || domain.ranked_lcc.length === 0) {
+    panel.innerHTML = "";
+    return;
+  }
+
+  const voteCounts = domain.vote_counts || {};
+  const maxVotes = Math.max(...Object.values(voteCounts), 1);
+  const topCodes = domain.ranked_lcc.slice(0, 8);
+  const primaryRange = domain.primary_range || topCodes.slice(0, 3).join(" / ");
+  const specificCNs = domain.specific_call_numbers || [];
+  const coveragePct = Math.round((domain.coverage || 0) * 100);
+
+  const voteRows = topCodes.map(code => {
+    const votes = voteCounts[code] || 0;
+    const label = domain.lcc_labels?.[code] || code;
+    const pct = maxVotes > 0 ? Math.round((votes / maxVotes) * 100) : 0;
+
+    return `
+      <div class="vote-row">
+        <span class="vote-code">${escapeHtml(code)}</span>
+        <span class="vote-label">${escapeHtml(label)}</span>
+        <div class="vote-bar"><div class="vote-fill" style="width:${pct}%"></div></div>
+        <span class="vote-count">${votes}</span>
+      </div>`;
+  }).join("");
+
+  const cnChipsHtml = specificCNs.length
+    ? `<div class="domain-cn-row">
+        <div class="eyebrow">Specific call numbers inferred from keywords</div>
+        <div class="cn-chip-list">
+          ${specificCNs.map((cn, i) => `<span class="cn-chip ${i < 3 ? "primary" : ""}">${escapeHtml(cn)}</span>`).join("")}
+        </div>
+      </div>`
+    : "";
+
+  const allCodesHtml = topCodes.map(code => `
+    <span class="code-label-chip">
+      <strong>${escapeHtml(code)}</strong>
+      <span>${escapeHtml(domain.lcc_labels?.[code] || code)}</span>
+    </span>
+  `).join("");
+
+  panel.innerHTML = `
+    <section class="domain-card">
+      <div class="domain-hero">
+        <div class="domain-title-row">
+          <div>
+            <span class="domain-title">Inferred Research Domain</span>
+            <span class="domain-range">${escapeHtml(primaryRange)}</span>
+          </div>
+          <div class="domain-coverage">${coveragePct}% of keywords resolved to a call number</div>
+        </div>
+      </div>
+
+      ${cnChipsHtml}
+
+      <div class="domain-body">
+        <div>
+          <div class="eyebrow">LCC subclass votes — ranked by keyword frequency</div>
+          ${voteRows}
+        </div>
+
+        <div>
+          <div class="eyebrow">Suggested shelf range</div>
+          <div class="shelf-card">
+            <div class="shelf-range">${escapeHtml(primaryRange)}</div>
+            <div class="shelf-text">
+              ${topCodes.slice(0, 3).map(code => escapeHtml(domain.lcc_labels?.[code] || code)).join(" · ")}
+            </div>
+            <div class="rec-book-meta" style="margin-top:0.9rem">
+              Browse these call number ranges in the library catalogue.
+            </div>
+          </div>
+
+          <div class="all-codes">
+            <div class="eyebrow">All resolved codes</div>
+            ${allCodesHtml}
+          </div>
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+function parseBookString(raw) {
+  const text = String(raw || "").trim();
+  if (!text) return { title: "", authors: "", year: null };
+
+  const yearMatch = text.match(/\b(19|20)\d{2}\b/);
+  const year = yearMatch ? yearMatch[0] : null;
+
+  let title = text;
+  let authors = "";
+
+  if (text.includes(" — ")) {
+    const parts = text.split(" — ");
+    title = parts[0].trim();
+    authors = parts.slice(1).join(" — ").replace(/\(\d{4}\)/, "").trim();
+  } else if (text.includes(" by ")) {
+    const parts = text.split(" by ");
+    title = parts[0].trim();
+    authors = parts.slice(1).join(" by ").replace(/\(\d{4}\)/, "").trim();
+  }
+
+  return { title, authors, year };
+}
+
+function collectRecommendedBooks(results, limit = 10) {
+  const seen = new Set();
+  const books = [];
+
+  for (const r of results || []) {
+    for (const b of r.books || []) {
+      const parsed = parseBookString(b.title || "");
+      const title = parsed.title || b.title || "";
+      const key = title.toLowerCase().replace(/[^\w]+/g, " ").trim();
+
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+
+      const authors = b.authors || parsed.authors || "";
+      const year = b.year || parsed.year || null;
+      const callNumbers = r.specific_call_numbers || [];
+      const lcc = r.lcc_letters || [];
+
+      books.push({
+        title,
+        authors,
+        year,
+        matchedKeyword: r.keyword_raw,
+        matchedLcsh: r.lcsh_label,
+        callNumbers,
+        lcc,
+        source: r.book_source
+      });
+
+      if (books.length >= limit) return books;
+    }
+  }
+
+  return books;
+}
+
+function renderRecommendations(domain, results) {
+  const panel = document.getElementById("recommendationsPanel");
+  const selectedMode = document.getElementById("recommendationMode")?.value || domain?.recommendation_mode || "balanced";
+  const sets = domain?.recommendation_sets || {};
+  const domainBooks = sets[selectedMode] || domain?.recommended_books || [];
+  const mode = selectedMode;
+  const books = domainBooks.length ? domainBooks : collectRecommendedBooks(results, 10);
+
+  if (!books.length) {
+    panel.innerHTML = `
+      <section class="recommendation-card">
+        <div class="recommendation-header">
+          <div class="recommendation-title">Recommended Books</div>
+          <div class="recommendation-note">No books returned yet</div>
+        </div>
+        <div class="no-match-msg">No book recommendations were returned for this keyword set.</div>
+      </section>
+    `;
+    return;
+  }
+
+  const modeLabel = mode === "recent"
+    ? "Recent editions"
+    : mode === "relevant"
+      ? "Most relevant"
+      : mode === "niche"
+        ? "Research intent / niche"
+        : "Balanced";
+
+  panel.innerHTML = `
+    <section class="recommendation-card">
+      <div class="recommendation-header">
+        <div>
+          <div class="recommendation-title">Recommended Books for This Faculty Profile</div>
+          <div class="recommendation-note">
+            ${domainBooks.length
+              ? `${modeLabel} ranking · all modes loaded from one lookup`
+              : "deduped from keyword-level matches"}
+          </div>
+        </div>
+        <div class="recommendation-note">${books.length} recommendations</div>
+      </div>
+
+      <div class="rec-grid">
+        ${books.map(book => {
+          const parsed = parseBookString(book.title || "");
+          const title = parsed.title || book.title || "";
+          const authors = book.authors || parsed.authors || "";
+          const year = book.year || parsed.year || null;
+          const publisher = book.publisher || "";
+          const source = book.source || book.book_source || "";
+          const score = book.score != null ? book.score : null;
+          const reason = book.reason || book.relevance_reason || "";
+          const sourceUrl = book.source_url || "";
+          const callNumbers = book.callNumbers || book.call_numbers || [];
+
+          return `
+            <article class="rec-book">
+              <div class="rec-book-title">
+                ${sourceUrl
+                  ? `<a href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">${escapeHtml(title)}</a>`
+                  : escapeHtml(title)}
+              </div>
+
+              ${authors || year || publisher ? `
+                <div class="rec-book-meta">
+                  ${[authors, publisher, year].filter(Boolean).map(escapeHtml).join(" · ")}
+                </div>` : ""}
+
+              <div class="rec-book-meta">
+                ${score != null ? `ranking score: ${escapeHtml(score)}<br>` : ""}
+                ${callNumbers.length ? `call number: ${callNumbers.map(escapeHtml).join(", ")}<br>` : ""}
+                ${book.matchedKeyword ? `matched keyword: ${escapeHtml(book.matchedKeyword)}<br>` : ""}
+                ${book.matchedLcsh ? `matched LCSH: ${escapeHtml(book.matchedLcsh)}<br>` : ""}
+              </div>
+
+              ${source ? `<span class="book-source-pill">${escapeHtml(source)}</span>` : ""}
+
+              <div class="rec-reason">
+                ${reason
+                  ? escapeHtml(reason)
+                  : `Recommended because it supports the aggregate ${escapeHtml(domain?.primary_range || "faculty domain")} profile.`}
+              </div>
+            </article>
+          `;
+        }).join("")}
+      </div>
+    </section>
+  `;
+}
+
+function renderCard(r, idx) {
+  const lccTagsHtml = r.lcc_letters && r.lcc_letters.length
+    ? `<div>${r.lcc_letters.map(code => `
+        <span class="lcc-tag" title="${escapeHtml(r.lcc_labels?.[code] || code)}">${escapeHtml(code)}</span>
+      `).join("")}</div>`
+    : "";
+
+  const relatedHtml = r.related_lcsh && r.related_lcsh.length
+    ? `<div style="margin-top:0.75rem">
+        <div class="section-heading" style="margin-top:1rem">Related LCSH</div>
+        <div class="lcsh-meta">${r.related_lcsh.map(x => `<span>${escapeHtml(x)}</span>`).join("")}</div>
+      </div>`
+    : "";
+
+  const pipelineHtml = `
+    <div class="lcsh-meta">
+      <span>keyword type: ${escapeHtml(r.keyword_type)}</span>
+      <span>fallback level: ${escapeHtml(r.fallback_level)}</span>
+      <span>reason: ${escapeHtml(r.reason)}</span>
+    </div>
+  `;
+
+  const cnChipsHtml = r.specific_call_numbers && r.specific_call_numbers.length
+    ? `<div style="margin-top:0.75rem">
+        <div class="eyebrow" style="margin-top:0.75rem">Specific call numbers</div>
+        <div class="cn-chip-list">
+          ${r.specific_call_numbers.map((cn, i) => `<span class="cn-chip ${i === 0 ? "primary" : ""}">${escapeHtml(cn)}</span>`).join("")}
+        </div>
+      </div>`
+    : "";
+
+  const lcshHtml = r.lcsh_label ? `
+    <div class="lcsh-heading">${escapeHtml(r.lcsh_label)}</div>
+    <div class="lcsh-meta">
+      ${r.lcsh_uri ? `<a href="${escapeHtml(r.lcsh_uri)}.html" target="_blank" rel="noopener">↗ id.loc.gov</a>` : ""}
+      ${r.lcsh_score != null ? `
+        <span class="score-pill">
+          confidence
+          <span class="score-bar"><span class="score-fill" style="width:${Number(r.lcsh_score) || 0}%"></span></span>
+          ${escapeHtml(r.lcsh_score)}
+        </span>` : ""}
+      ${r.lcsh_matched_via ? `<span>via ${escapeHtml(r.lcsh_matched_via)}</span>` : ""}
+    </div>
+    ${lccTagsHtml}
+    ${cnChipsHtml}
+    ${relatedHtml}
+  ` : `<div class="no-match-msg">No LCSH heading found after full A→SEM→B→C→D chain.</div>${cnChipsHtml}`;
+
+  const booksHtml = r.books && r.books.length
+    ? `<ul class="books-list">
+        ${r.books.map((b, i) => {
+          const parsed = parseBookString(b.title || "");
+          const title = parsed.title || b.title || "";
+          const authors = b.authors || parsed.authors || "";
+          const year = b.year || parsed.year || null;
+
+          return `
+            <li class="book-item">
+              <span class="book-num">${i + 1}.</span>
+              <div class="book-info">
+                <div class="book-title">${escapeHtml(title)}</div>
+                ${authors || year
+                  ? `<div class="book-author">${[authors, year].filter(Boolean).map(escapeHtml).join(" · ")}</div>`
+                  : ""}
+              </div>
+            </li>`;
+        }).join("")}
+      </ul>`
+    : `<div class="no-match-msg">No books found for this heading.</div>`;
+
+  return `
+    <div class="kw-card" style="animation-delay:${idx * 0.06}s">
+      <div class="kw-header">
+        <span class="kw-index">${String(idx + 1).padStart(2, "0")}</span>
+        <span class="kw-title">${escapeHtml(r.keyword_raw)}</span>
+        ${r.keyword_norm !== String(r.keyword_raw || "").toLowerCase()
+          ? `<span class="kw-norm">→ ${escapeHtml(r.keyword_norm)}</span>` : ""}
+        ${levelBadge(r.fallback_level)}
+      </div>
+
+      <div class="kw-body">
+        <div style="grid-column:1/-1">${pipelineHtml}</div>
+
+        <div>
+          <div class="section-heading">LCSH Subject Heading</div>
+          ${lcshHtml}
+        </div>
+
+        <div>
+          <div class="section-heading">Recommended Books</div>
+          ${booksHtml}
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderSummary(summary) {
+  const lvls = summary.by_fallback_level || {};
+
+  document.getElementById("summaryBar").innerHTML = `
+    <span>Total: <strong>${summary.total ?? 0}</strong></span>
+    <span>Matched: <strong>${summary.matched ?? 0}</strong></span>
+    <span>No match: <strong>${summary.no_match ?? 0}</strong></span>
+    <span>Skipped: <strong>${summary.skipped ?? 0}</strong></span>
+    <span style="margin-left:auto">
+      Fallback —
+      A:<strong>${lvls.A ?? 0}</strong>
+      &nbsp;LOCAL:<strong>${lvls.LOCAL ?? 0}</strong>
+      &nbsp;SEM:<strong>${lvls.SEM ?? 0}</strong>
+      &nbsp;B:<strong>${lvls.B ?? 0}</strong>
+      &nbsp;C:<strong>${lvls.C ?? 0}</strong>
+      &nbsp;D:<strong>${lvls.D ?? 0}</strong>
+    </span>`;
+
+  document.getElementById("summaryBar").style.display = "flex";
+}
+
+async function runLookup() {
+  const raw = document.getElementById("kwInput").value.trim();
+  hideError();
+
+  if (!raw) {
+    showError("Please enter at least one keyword.");
+    return;
+  }
+
+  const keywords = raw.split(/[;,\n]+/).map(s => s.trim()).filter(Boolean);
+
+  if (keywords.length > 50) {
+    showError("Please limit to 50 keywords per request.");
+    return;
+  }
+
+  const btn = document.getElementById("lookupBtn");
+  btn.disabled = true;
+  btn.textContent = "Working…";
+
+  document.getElementById("initialState").style.display = "none";
+  document.getElementById("viewTabs").style.display = "none";
+  document.getElementById("summaryBar").style.display = "none";
+  document.getElementById("overviewPanel").style.display = "block";
+  document.getElementById("keywordDetailsPanel").style.display = "none";
+  document.getElementById("domainPanel").innerHTML = renderSkeletons(2);
+  document.getElementById("recommendationsPanel").innerHTML = "";
+  document.getElementById("results").innerHTML = renderSkeletons(keywords.length);
+
+  setProgress(10);
+
+  const payload = {
+    keywords,
+    book_limit: 5,
+    recommendation_mode: document.getElementById("recommendationMode").value,
+    domain_book_limit: 10
+  };
+
+  try {
+    const res = await fetch(`${apiBase()}/lookup`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+
+    setProgress(90);
+
+    const text = await res.text();
+
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch {
+      throw new Error(`Non-JSON response: ${text}`);
+    }
+
+    if (!res.ok) {
+      throw new Error(data.detail ? JSON.stringify(data.detail) : `Server error ${res.status}`);
+    }
+
+    latestLookupData = data;
+    renderDomainPanel(data.domain);
+    renderRecommendations(data.domain, data.results || []);
+    document.getElementById("results").innerHTML = (data.results || []).map((r, i) => renderCard(r, i)).join("");
+    renderSummary(data.summary || {});
+
+    document.getElementById("viewTabs").style.display = "flex";
+    showTab("overview");
+
+  } catch (e) {
+    console.error("Lookup failed:", e);
+
+    const errorHtml = `<div class="empty-state">
+      <span class="big-glyph" style="font-size:3rem">✕</span>
+      <p>${escapeHtml(e.message)}</p>
+    </div>`;
+
+    document.getElementById("domainPanel").innerHTML = errorHtml;
+    document.getElementById("recommendationsPanel").innerHTML = "";
+    document.getElementById("results").innerHTML = errorHtml;
+    document.getElementById("overviewPanel").style.display = "block";
+    document.getElementById("keywordDetailsPanel").style.display = "none";
+    showError(`Lookup failed: ${e.message}`);
+  }
+
+  setProgress(100);
+  setTimeout(() => setProgress(0), 1200);
+
+  btn.disabled = false;
+  btn.textContent = "Look up →";
+}
+
+document.getElementById("recommendationMode").addEventListener("change", () => {
+  if (latestLookupData) {
+    renderRecommendations(latestLookupData.domain, latestLookupData.results || []);
+  }
+});
+
+document.getElementById("kwInput").addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    runLookup();
+  }
+});
+
+checkHealth();
+</script>
+</body>
+</html>
